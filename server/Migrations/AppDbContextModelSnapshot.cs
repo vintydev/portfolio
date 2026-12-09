@@ -55,7 +55,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ContactMessages");
+                    b.ToTable("ContactMessages", (string)null);
                 });
 
             modelBuilder.Entity("Experience", b =>
@@ -100,7 +100,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Experiences");
+                    b.ToTable("Experiences", (string)null);
                 });
 
             modelBuilder.Entity("ExperienceHighlight", b =>
@@ -126,7 +126,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasIndex("ExperienceId");
 
-                    b.ToTable("ExperienceHighlights");
+                    b.ToTable("ExperienceHighlights", (string)null);
                 });
 
             modelBuilder.Entity("ExperienceSkill", b =>
@@ -141,7 +141,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasIndex("SkillId");
 
-                    b.ToTable("ExperienceSkills");
+                    b.ToTable("ExperienceSkills", (string)null);
                 });
 
             modelBuilder.Entity("Project", b =>
@@ -179,7 +179,40 @@ namespace VintyDev.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Projects");
+                    b.ToTable("Projects", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("ProjectMedia", (string)null);
                 });
 
             modelBuilder.Entity("ProjectSkill", b =>
@@ -194,7 +227,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasIndex("SkillId");
 
-                    b.ToTable("ProjectSkills");
+                    b.ToTable("ProjectSkills", (string)null);
                 });
 
             modelBuilder.Entity("SiteStatus", b =>
@@ -210,7 +243,7 @@ namespace VintyDev.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SiteStatuses");
+                    b.ToTable("SiteStatuses", (string)null);
                 });
 
             modelBuilder.Entity("Skill", b =>
@@ -234,7 +267,7 @@ namespace VintyDev.Api.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Skills");
+                    b.ToTable("Skills", (string)null);
                 });
 
             modelBuilder.Entity("ExperienceHighlight", b =>
@@ -267,6 +300,17 @@ namespace VintyDev.Api.Migrations
                     b.Navigation("Skill");
                 });
 
+            modelBuilder.Entity("ProjectMedia", b =>
+                {
+                    b.HasOne("Project", "Project")
+                        .WithMany("Media")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("ProjectSkill", b =>
                 {
                     b.HasOne("Project", "Project")
@@ -295,6 +339,8 @@ namespace VintyDev.Api.Migrations
 
             modelBuilder.Entity("Project", b =>
                 {
+                    b.Navigation("Media");
+
                     b.Navigation("ProjectSkills");
                 });
 

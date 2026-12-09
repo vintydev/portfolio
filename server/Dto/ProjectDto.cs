@@ -10,6 +10,7 @@ public class ProjectDto
 	public string? LiveUrl { get; init; }
 	public string? ImageUrl { get; init; }
 	public List<string> Skills { get; init; } = [];
+	public List<ProjectMediaDto> Media { get; init; } = [];
 }
 
 

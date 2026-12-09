@@ -36,7 +36,16 @@ namespace VintyDev.Api.Controllers
                     RepoUrl = p.RepoUrl,
                     LiveUrl = p.LiveUrl,
                     ImageUrl = p.ImageUrl,
-                    Skills = p.ProjectSkills.Select(ps => ps.Skill.Name).ToList()
+                    Skills = p.ProjectSkills.Select(ps => ps.Skill.Name).ToList(),
+                    Media = p.Media
+                        .OrderBy(m => m.SortOrder)
+                        .Select(m => new ProjectMediaDto
+                        {
+                            Url = m.Url,
+                            Caption = m.Caption,
+                            Kind = m.Kind.ToString()
+                        })
+                        .ToList()
                 })
                     .Skip(skip)
                     .Take(pageSize)
@@ -69,7 +78,16 @@ namespace VintyDev.Api.Controllers
                     RepoUrl = p.RepoUrl,
                     LiveUrl = p.LiveUrl,
                     ImageUrl = p.ImageUrl,
-                    Skills = p.ProjectSkills.Select(ps => ps.Skill.Name).ToList()
+                    Skills = p.ProjectSkills.Select(ps => ps.Skill.Name).ToList(),
+                    Media = p.Media
+                        .OrderBy(m => m.SortOrder)
+                        .Select(m => new ProjectMediaDto
+                        {
+                            Url = m.Url,
+                            Caption = m.Caption,
+                            Kind = m.Kind.ToString()
+                        })
+                        .ToList()
                 })
                     .FirstOrDefaultAsync();
 
