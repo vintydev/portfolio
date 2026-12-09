@@ -1,0 +1,40 @@
+/* Only what differs from the real card; the box itself reuses ProjectCard.module.css (.card,
+   .body, .title) so the skeleton stays the same size if the card changes. */
+
+/* Same spacing as the real .description, without its -webkit-box line clamp */
+.description
+{
+    margin-top: var(--space-2);
+}
+
+.cover
+{
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+/* Same metrics as the real "View details" button */
+.viewDetails
+{
+    margin-top: var(--space-1);
+    font-size: 13px;
+    line-height: normal;
+}
+
+.tags
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+}
+
+.links
+{
+    display: flex;
+    gap: var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-size: 13px;
+}

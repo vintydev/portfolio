@@ -229,35 +229,35 @@
 /* individual entries within a revealed timeline/grid stagger in on top of (not instead of) the
    direct-child delay above, so each experience entry / project card pops in one after another
    rather than the whole list appearing as a single block */
-.revealVisible .timeline > *,
-.revealVisible .projectGrid > *
+.revealVisible > .timeline:not(.no-reveal) > *,
+.revealVisible > .projectGrid:not(.no-reveal) > *
 {
     opacity: 0;
     animation: fadeInUp 680ms cubic-bezier(.2,.9,.3,1) both;
 }
 
-.revealVisible .timeline > *:nth-child(1),
-.revealVisible .projectGrid > *:nth-child(1)
+.revealVisible > .timeline:not(.no-reveal) > *:nth-child(1),
+.revealVisible > .projectGrid:not(.no-reveal) > *:nth-child(1)
 {
     animation-delay: 200ms;
 }
-.revealVisible .timeline > *:nth-child(2),
-.revealVisible .projectGrid > *:nth-child(2)
+.revealVisible > .timeline:not(.no-reveal) > *:nth-child(2),
+.revealVisible > .projectGrid:not(.no-reveal) > *:nth-child(2)
 {
     animation-delay: 320ms;
 }
-.revealVisible .timeline > *:nth-child(3),
-.revealVisible .projectGrid > *:nth-child(3)
+.revealVisible > .timeline:not(.no-reveal) > *:nth-child(3),
+.revealVisible > .projectGrid:not(.no-reveal) > *:nth-child(3)
 {
     animation-delay: 440ms;
 }
-.revealVisible .timeline > *:nth-child(4),
-.revealVisible .projectGrid > *:nth-child(4)
+.revealVisible > .timeline:not(.no-reveal) > *:nth-child(4),
+.revealVisible > .projectGrid:not(.no-reveal) > *:nth-child(4)
 {
     animation-delay: 560ms;
 }
-.revealVisible .timeline > *:nth-child(n+5),
-.revealVisible .projectGrid > *:nth-child(n+5)
+.revealVisible > .timeline:not(.no-reveal) > *:nth-child(n+5),
+.revealVisible > .projectGrid:not(.no-reveal) > *:nth-child(n+5)
 {
     animation-delay: 680ms;
 }
@@ -267,8 +267,8 @@
     .reveal,
     .revealVisible,
     .revealVisible > *,
-    .revealVisible .timeline > *,
-    .revealVisible .projectGrid > *
+    .revealVisible > .timeline:not(.no-reveal) > *,
+    .revealVisible > .projectGrid:not(.no-reveal) > *
     {
         animation: none !important;
         transform: none !important;

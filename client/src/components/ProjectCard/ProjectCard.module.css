@@ -2,11 +2,77 @@
 {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
     border: 1px solid var(--colour-line);
     border-radius: var(--radius-sm);
     background: var(--colour-surface);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:has(.cover:hover),
+.card:has(.cover:focus-visible)
+{
+    border-color: var(--colour-accent);
+    box-shadow: var(--shadow-sm);
+}
+
+.cover
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    border: none;
+    border-bottom: 1px solid var(--colour-line);
+    background: var(--colour-bg);
+    cursor: pointer;
+}
+
+.cover img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cover:hover img,
+.cover:focus-visible img
+{
+    transform: scale(1.035);
+}
+
+.coverBadge
+{
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: oklch(20% 0.02 150 / 60%);
+    color: #fff;
+}
+
+.coverBadge svg
+{
+    width: 11px;
+    height: 11px;
+}
+
+.body
+{
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    flex-grow: 1;
 }
 
 .title
@@ -14,16 +80,50 @@
     font-size: 20px;
 }
 
+/* No flex-grow here: growing the clamped box lets extra lines show through when a taller
+   neighbour stretches the card. The free space goes above the links instead (see .links). */
 .description
 {
-    flex-grow: 1;
+    margin-top: var(--space-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
+.viewDetails
+{
+    align-self: flex-start;
+    margin-top: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--colour-accent);
+    cursor: pointer;
+}
 
+.viewDetails:hover,
+.viewDetails:focus-visible
+{
+    text-decoration: underline;
+}
+
+.body > ul
+{
+    margin-top: var(--space-5);
+}
+
+/* margin-top:auto pins the links to the card's bottom edge so they line up across a row;
+   padding keeps the minimum gap that margin-top:auto would otherwise collapse to zero */
 .links
 {
     display: flex;
     gap: var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-4);
     font-family: var(--font-mono);
     font-size: 13px;
 }

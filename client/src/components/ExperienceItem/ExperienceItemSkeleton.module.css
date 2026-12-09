@@ -1,0 +1,30 @@
+/* Only what differs from the real row; layout comes from ExperienceItem.module.css */
+
+/* The frame reuses the real .logo (solid surface + border); only the inner fill pulses.
+   position:relative lifts it above the timeline's ::before line, as the reveal animation's
+   transform does for real rows */
+.logo
+{
+    display: block;
+    position: relative;
+}
+
+.logoFill
+{
+    width: 100%;
+    height: 100%;
+}
+
+/* Real text pushes the column out to its natural width; bars have no text, so stretch it */
+.content
+{
+    flex: 1;
+}
+
+/* The real summary/highlights size to their text; give the bars a width to fill, capped at the
+   same 65ch measure the real summary uses */
+.fullWidth
+{
+    width: 100%;
+    max-width: 65ch;
+}
