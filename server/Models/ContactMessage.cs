@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 // Contact form submission
 public class ContactMessage
 {
+    [Key]
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
 

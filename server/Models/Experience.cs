@@ -9,6 +9,7 @@ public enum ExperienceType
 
 public class Experience
 {
+    [Key]
     public int Id { get; set; }
     public ExperienceType Type { get; set; }
 

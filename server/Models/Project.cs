@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 public class Project
 {
+    [Key]
     public int Id { get; set; }
     
     [MaxLength(150)]
@@ -24,4 +25,7 @@ public class Project
 
     // Many-to-many: Links to skills via ProjectSkill
     public List<ProjectSkill> ProjectSkills { get; set; } = new();
+
+    // Gallery images (screenshots, architecture/UML diagrams) shown in the project detail view
+    public List<ProjectMedia> Media { get; set; } = new();
 }

@@ -11,38 +11,13 @@ public class AppDbContext : DbContext
     public DbSet<SiteStatus> SiteStatuses => Set<SiteStatus>();
     public DbSet<ExperienceSkill> ExperienceSkills => Set<ExperienceSkill>();
     public DbSet<ExperienceHighlight> ExperienceHighlights => Set<ExperienceHighlight>();
+    public DbSet<ProjectMedia> ProjectMedia => Set<ProjectMedia>();
 
+    // Composite keys and foreign keys are declared with attributes on the models themselves
+    // ([PrimaryKey], [ForeignKey]). The one thing attributes can't express is this enum-to-string
+    // column conversion, so it's the only relationship/schema config left here.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<ProjectSkill>().HasKey(ps => new { ps.ProjectId, ps.SkillId });
-
-        modelBuilder.Entity<ProjectSkill>()
-            .HasOne(ps => ps.Project)
-            .WithMany(p => p.ProjectSkills)
-            .HasForeignKey(ps => ps.ProjectId);
-
-        modelBuilder.Entity<ProjectSkill>()
-            .HasOne(ps => ps.Skill)
-            .WithMany(s => s.ProjectSkills)
-            .HasForeignKey(ps => ps.SkillId);
-
-        modelBuilder.Entity<ExperienceSkill>().HasKey(es => new { es.ExperienceId, es.SkillId });
-
-        modelBuilder.Entity<ExperienceSkill>()
-            .HasOne(es => es.Experience)
-            .WithMany(e => e.ExperienceSkills)
-            .HasForeignKey(es => es.ExperienceId);
-
-        modelBuilder.Entity<ExperienceSkill>()
-            .HasOne(es => es.Skill)
-            .WithMany(s => s.ExperienceSkills)
-            .HasForeignKey(es => es.SkillId);
-
-        modelBuilder.Entity<ExperienceHighlight>()
-            .HasOne(h => h.Experience)
-            .WithMany(e => e.Highlights)
-            .HasForeignKey(h => h.ExperienceId);
-
         modelBuilder.Entity<ContactMessage>()
             .Property(cm => cm.Status)
             .HasConversion<string>(); // Store enum as string in the database
