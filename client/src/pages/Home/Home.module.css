@@ -6,7 +6,6 @@
     justify-content: center;
     gap: var(--space-3);
     /* Fill the viewport minus the header so the next section isn't visible until scroll */
-    height: calc(100dvh - var(--header-height));
     min-height: calc(100dvh - var(--header-height));
     max-width: var(--content-max-width);
     margin-inline: auto;
@@ -18,7 +17,6 @@
 {
     .hero
     {
-        height: calc(100vh - var(--header-height));
         min-height: calc(100vh - var(--header-height));
     }
 }
@@ -36,6 +34,15 @@
 {
     font-size: clamp(56px, 10vw, 112px);
     line-height: 1.05;
+}
+
+.initial
+{
+    font-style: normal;
+    display: inline-block;
+    transform: skewX(-20deg);
+    transition: transform 0.3s ease;
+    
 }
 
 .nameText
@@ -111,6 +118,16 @@
 {
     max-width: 1em;
     opacity: 1;
+}
+
+.surname:hover
+{
+    font-style: normal;
+}
+
+.surname:hover .initial
+{
+    transform: skewX(0deg);
 }
 
 /* each letter gets a longer delay than the last, so they open up left-to-right on hover.
