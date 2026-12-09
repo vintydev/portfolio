@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getProjects } from "../api/projects";
+import { snapshot } from "../data/snapshot";
 import type { IProject } from "../types/Project";
 
 interface IUseProjectsResult
@@ -9,10 +10,16 @@ interface IUseProjectsResult
     error: string | null;
 }
 
+// Build-time snapshot (see scripts/snapshot.mjs): rendered immediately, then replaced by the
+// live response once it arrives
+const INITIAL = snapshot.projects ?? [];
+const HAS_SNAPSHOT = INITIAL.length > 0;
+
 export function useProjects(): IUseProjectsResult
 {
-    const [projects, setProjects] = useState<IProject[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [projects, setProjects] = useState<IProject[]>(INITIAL);
+    // Only "loading" (skeletons, cold-start notice) when there's no snapshot to show meanwhile
+    const [isLoading, setIsLoading] = useState(!HAS_SNAPSHOT);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() =>
@@ -28,7 +35,8 @@ export function useProjects(): IUseProjectsResult
             }
             catch
             {
-                if (!controller.signal.aborted)
+                // With a snapshot on screen, a failed refresh isn't worth an error: keep showing it
+                if (!controller.signal.aborted && !HAS_SNAPSHOT)
                 {
                     setError("Unable to load projects.");
                 }
