@@ -6,14 +6,30 @@ import { useProjects } from "../../hooks/useProjects";
 import { useExperience } from "../../hooks/useExperience";
 import { useSiteStatus } from "../../hooks/useSiteStatus";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { useDelayedFlag } from "../../hooks/useDelayedFlag";
+import { useLatchedFlag } from "../../hooks/useLatchedFlag";
 import { ProjectCard } from "../../components/ProjectCard/ProjectCard";
+import { ProjectCardSkeletons } from "../../components/ProjectCard/ProjectCardSkeleton";
 import { ExperienceItem } from "../../components/ExperienceItem/ExperienceItem";
+import { ExperienceItemSkeletons } from "../../components/ExperienceItem/ExperienceItemSkeleton";
+import { WakingNotice } from "../../components/Skeleton/Skeleton";
+import { loadedInClass } from "../../components/Skeleton/loadedIn";
 import { LookingBadge } from "../../components/LookingBadge/LookingBadge";
 import { SectionNav } from "../../components/SectionNav/SectionNav";
 import { ContactForm } from "../../components/ContactForm/ContactForm";
 import { LinkButton } from "../../components/LinkButton/LinkButton";
 import type { ISectionNavItem } from "../../components/SectionNav/SectionNav";
 import styles from "./Home.module.css";
+
+const SKELETON_DELAY_MS = 200;
+const WAKING_NOTICE_DELAY_MS = 3000;
+
+// Grid class for loaded content: opts out of the scroll-reveal and uses the quick fade-in
+// when it's replacing a skeleton that was on screen
+function loadedGridClass(gridClass: string, swapsIn: boolean): string
+{
+    return swapsIn ? `${gridClass} ${styles["no-reveal"]} ${loadedInClass}` : gridClass;
+}
 
 export function Home(): ReactElement
 {
@@ -25,7 +41,12 @@ export function Home(): ReactElement
     const { projects, isLoading, error } = useProjects();
     const { experience, isLoading: isExperienceLoading, error: experienceError } = useExperience();
     const isLookingForWork = useSiteStatus();
-    const showProjects = import.meta.env.DEV || projects.length > 0;
+    // Show the section while loading too, so the skeleton has somewhere to render
+    const showProjects = import.meta.env.DEV || isLoading || projects.length > 0;
+
+    // Skeletons wait SKELETON_DELAY_MS before appearing, so a warm API never flashes them
+    const showProjectSkeletons = useDelayedFlag(isLoading, SKELETON_DELAY_MS);
+    const showExperienceSkeletons = useDelayedFlag(isExperienceLoading, SKELETON_DELAY_MS);
 
     const roleExperience = experience.filter((item) => item.type === "role");
     const educationExperience = experience.filter((item) => item.type === "education");
@@ -40,6 +61,16 @@ export function Home(): ReactElement
 
     const activeSectionId = useActiveSection(navItems.map((i) => i.id));
     const [revealedSections, setRevealedSections] = useState<Record<string, boolean>>(() => ({ hero: true }));
+
+    // Content replacing a skeleton the visitor actually saw (its section was revealed while the
+    // skeleton was up) skips the scroll-reveal and fades straight in, with no blank gap
+    const experienceSwapsIn = useLatchedFlag(showExperienceSkeletons && Boolean(revealedSections["experience"]));
+    const educationSwapsIn = useLatchedFlag(showExperienceSkeletons && Boolean(revealedSections["education"]));
+    const projectsSwapIn = useLatchedFlag(showProjectSkeletons && Boolean(revealedSections["projects"]));
+
+    // Only appears if loading runs past WAKING_NOTICE_DELAY_MS, i.e. a real cold start
+    const showExperienceNotice = useDelayedFlag(isExperienceLoading, WAKING_NOTICE_DELAY_MS);
+    const showProjectsNotice = useDelayedFlag(isLoading, WAKING_NOTICE_DELAY_MS);
 
     useEffect(() =>
     {
@@ -301,14 +332,19 @@ export function Home(): ReactElement
                 </a>
             </section>
 
-            <section id="experience" className={`${styles.experience} ${revealedSections["experience"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="experience-heading">
+            <section id="experience" className={`${styles.experience} ${revealedSections["experience"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="experience-heading" aria-busy={isExperienceLoading}>
                 <h2 id="experience-heading">Experience Timeline</h2>
+                {showExperienceNotice && <WakingNotice />}
 
-                {isExperienceLoading && <p>Loading experience&hellip;</p>}
+                {showExperienceSkeletons && (
+                    <div className={styles.timeline}>
+                        <ExperienceItemSkeletons label="Loading experience…" summaryLines={3} highlights={4} skillGroups={4} />
+                    </div>
+                )}
                 {experienceError && <p role="alert">{experienceError}</p>}
 
                 {!isExperienceLoading && !experienceError && (
-                    <div className={styles.timeline}>
+                    <div className={loadedGridClass(styles.timeline, experienceSwapsIn)}>
                         {roleExperience.map((item) => (
                             <ExperienceItem key={item.id} item={item} />
                         ))}
@@ -316,11 +352,17 @@ export function Home(): ReactElement
                 )}
             </section>
 
-            <section id="education" className={`${styles.experience} ${revealedSections["education"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="education-heading">
+            <section id="education" className={`${styles.experience} ${revealedSections["education"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="education-heading" aria-busy={isExperienceLoading}>
                 <h2 id="education-heading">Education</h2>
 
-                {!isExperienceLoading && !experienceError && (
+                {showExperienceSkeletons && (
                     <div className={styles.timeline}>
+                        <ExperienceItemSkeletons label="Loading education…" count={2} skillGroups={2} />
+                    </div>
+                )}
+
+                {!isExperienceLoading && !experienceError && (
+                    <div className={loadedGridClass(styles.timeline, educationSwapsIn)}>
                         {educationExperience.map((item) => (
                             <ExperienceItem key={item.id} item={item} />
                         ))}
@@ -329,14 +371,19 @@ export function Home(): ReactElement
             </section>
 
             {showProjects && (
-                <section id="projects" className={`${styles.projects} ${revealedSections["projects"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="featured-projects-heading">
+                <section id="projects" className={`${styles.projects} ${revealedSections["projects"] ? styles.revealVisible : styles.reveal}`} aria-labelledby="featured-projects-heading" aria-busy={isLoading}>
                     <h2 id="featured-projects-heading">Featured projects</h2>
+                    {showProjectsNotice && <WakingNotice />}
 
-                    {isLoading && <p>Loading projects&hellip;</p>}
+                    {showProjectSkeletons && (
+                        <div className={styles.projectGrid}>
+                            <ProjectCardSkeletons />
+                        </div>
+                    )}
                     {error && <p role="alert">{error}</p>}
 
                     {!isLoading && !error && (
-                        <div className={styles.projectGrid}>
+                        <div className={loadedGridClass(styles.projectGrid, projectsSwapIn)}>
                             {projects.map((project) => (
                                 <ProjectCard key={project.id} project={project} />
                             ))}

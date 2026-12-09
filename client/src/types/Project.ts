@@ -1,3 +1,12 @@
+export type tProjectMediaKind = "Screenshot" | "Diagram";
+
+export interface IProjectMedia
+{
+    url: string;
+    caption: string | null;
+    kind: tProjectMediaKind;
+}
+
 export interface IProject
 {
     id: number;
@@ -7,4 +16,5 @@ export interface IProject
     liveUrl: string | null;
     imageUrl: string | null;
     skills: string[];
+    media: IProjectMedia[];
 }
